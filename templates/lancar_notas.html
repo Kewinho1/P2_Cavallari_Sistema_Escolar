@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Lançar Notas{% endblock %}
+
+{% block content %}
+    {% include 'nav_dashboard.html' %}
+
+    <nav aria-label="breadcrumb">
+      <ul>
+        <li><a href="{{ url_for('dashboard') }}">Painel</a></li>
+        <li>Lançar Notas</li>
+      </ul>
+    </nav>
+    
+    <h2>Lançar/Editar Notas</h2>
+    <p>
+        <strong>Turma:</strong> {{ turma }} <br>
+        <strong>Disciplina:</strong> {{ disciplina }}
+    </p>
+    
+    <article>
+        <form action="{{ url_for('salvar_notas') }}" method="POST">
+        
+            <input type="hidden" name="turma" value="{{ turma }}">
+            <input type="hidden" name="disciplina" value="{{ disciplina }}">
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome do Aluno</th>
+                        <th style="width: 25%;">Nota Atual</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for aluno in alunos_com_notas %}
+                    <tr>
+                        <td>{{ aluno.nome }}</td>
+                        <td>
+                            <input type="number" 
+                                   step="0.1" 
+                                   min="0" 
+                                   max="10"
+                                   name="nota-{{ aluno.id_ident }}"
+                                   value="{{ aluno.nota_atual or '' }}"
+                                   placeholder="0.0">
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2">Nenhum aluno matriculado nesta turma.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <button type="submit">Salvar Notas</button>
+        </form>
+    </article>
+
+{% endblock %}

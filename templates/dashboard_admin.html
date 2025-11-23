@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Super Admin - Controle Total{% endblock %}
+
+{% block content %}
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <nav>
+        <ul>
+            <li><strong><i class="fa-solid fa-shield-halved"></i> SUPER ADMIN</strong></li>
+        </ul>
+        <ul>
+            <li><a href="{{ url_for('login') }}" role="button" class="secondary outline"><i class="fa-solid fa-right-from-bracket"></i> Sair</a></li>
+        </ul>
+    </nav>
+
+    <style>
+        .stat-card { text-align: center; padding: 20px; background: var(--pico-card-background-color); border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .stat-number { font-size: 2.5rem; font-weight: bold; display: block; margin-bottom: 5px; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8em; font-weight: bold; color: white; }
+        .bg-aluno { background-color: #2ecc71; }      /* Verde */
+        .bg-prof { background-color: #3498db; }       /* Azul */
+        .bg-coord { background-color: #9b59b6; }      /* Roxo */
+        .btn-action { padding: 5px 10px; font-size: 0.9em; margin-right: 5px; }
+        .btn-delete { background-color: #e74c3c; border-color: #e74c3c; color: white; }
+    </style>
+
+    <div class="grid">
+        <div class="stat-card">
+            <span class="stat-number" style="color: var(--pico-primary);">{{ stats.total }}</span>
+            <small>Total de Usuários</small>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number" style="color: #2ecc71;">{{ stats.alunos }}</span>
+            <small>Alunos</small>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number" style="color: #3498db;">{{ stats.profs }}</span>
+            <small>Professores</small>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number" style="color: #9b59b6;">{{ stats.coords }}</span>
+            <small>Admins</small>
+        </div>
+    </div>
+
+    <hr>
+
+    <article>
+        <header>
+            <h3 style="margin-bottom: 0;"><i class="fa-solid fa-users"></i> Gerenciamento de Usuários</h3>
+        </header>
+        
+        <div style="overflow-x: auto;">
+            <table class="striped">
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Cargo</th>
+                        <th scope="col">Email / CPF</th>
+                        <th scope="col" style="text-align: center;">Ações</th>
+                    </tr>
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Nome</th>
+                            <th scope="col">Cargo</th>
+                            <th scope="col">Email / CPF</th>
+                            <th scope="col" style="text-align: center;">Ações</th> </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in usuarios %}
+                        <tr>
+                            <td>#{{ user.id_ident }}</td>
+                            
+                            <td><strong>{{ user.nome }}</strong></td>
+                            
+                            <td>
+                                {% if user.cargo == 'aluno' %}
+                                    <span class="badge bg-aluno"><i class="fa-solid fa-graduation-cap"></i> Aluno</span>
+                                {% elif user.cargo == 'professor' %}
+                                    <span class="badge bg-prof"><i class="fa-solid fa-chalkboard-user"></i> Professor</span>
+                                {% else %}
+                                    <span class="badge bg-coord"><i class="fa-solid fa-user-shield"></i> Admin</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td>
+                                <div>{{ user.email }}</div>
+                                <small class="secondary">{{ user.cpf }}</small>
+                            </td>
+                            
+                            <td style="text-align: center;">
+                                <a href="{{ url_for('editar_usuario', id_ident=user.id_ident) }}" 
+                                   role="button" class="btn-action outline" 
+                                   data-tooltip="Editar Usuário">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                
+                                <a href="{{ url_for('excluir_usuario', id_ident=user.id_ident) }}" 
+                                   role="button" class="btn-action btn-delete" 
+                                   data-tooltip="Excluir Usuário" 
+                                   onclick="return confirm('Tem certeza que deseja apagar o usuário {{ user.nome }}? Essa ação não pode ser desfeita.');">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </td>
+                            </tr>
+                        {% else %}
+                        <tr><td colspan="5">Nenhum usuário encontrado.</td></tr>
+                        {% endfor %}
+                    </tbody>
+            </table>
+        </div>
+    </article>
+
+    <details>
+        <summary role="button" class="secondary outline">
+            <i class="fa-solid fa-book"></i> Ver Todas as Disciplinas e Turmas
+        </summary>
+        <article>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Turma</th>
+                        <th>Disciplina</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in disciplinas %}
+                    <tr>
+                        <td><strong>{{ d.turma }}</strong></td>
+                        <td>{{ d.disciplina }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </article>
+    </details>
+
+{% endblock %}

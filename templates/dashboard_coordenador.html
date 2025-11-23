@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Painel do Coordenador{% endblock %}
+
+{% block content %}
+
+    {% include 'nav_dashboard.html' %}
+
+    <nav aria-label="breadcrumb">
+        <ul>
+            <li><strong><i class="fa-solid fa-user-tie"></i> Coordenação: {{ session.user_nome }}</strong></li>
+        </ul>
+    </nav>
+
+    <div class="grid">
+        
+        <article>
+            <header><strong><i class="fa-solid fa-graduation-cap"></i> Alunos</strong></header>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for aluno in alunos %}
+                    <tr>
+                        <td>
+                            {{ aluno.nome }}<br>
+                            <small class="secondary">{{ aluno.email }}</small>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('editar_usuario', id_ident=aluno.id_ident) }}" data-tooltip="Editar"><i class="fa-solid fa-pen"></i></a> &nbsp;
+                            <a href="{{ url_for('excluir_usuario', id_ident=aluno.id_ident) }}" onclick="return confirm('Excluir?')" style="color: red;" data-tooltip="Excluir"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="2">Vazio.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </article>
+
+        <article>
+            <header><strong><i class="fa-solid fa-chalkboard-user"></i> Professores</strong></header>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prof in professores %}
+                    <tr>
+                        <td>
+                            {{ prof.nome }}<br>
+                            <small class="secondary">{{ prof.email }}</small>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('editar_usuario', id_ident=prof.id_ident) }}" data-tooltip="Editar"><i class="fa-solid fa-pen"></i></a> &nbsp;
+                            <a href="{{ url_for('excluir_usuario', id_ident=prof.id_ident) }}" onclick="return confirm('Excluir?')" style="color: red;" data-tooltip="Excluir"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="2">Vazio.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </article>
+    </div> 
+
+    <article>
+        <header>
+            <h3><i class="fa-solid fa-user-plus"></i> Cadastrar Novo Usuário</h3>
+        </header>
+        
+        <form action="{{ url_for('cadastrar_usuario') }}" method="POST">
+            <div class="grid">
+                <label>Nome Completo <input type="text" name="nome" placeholder="Ex: Ana Souza" required></label>
+                <label>CPF <input type="text" name="cpf" placeholder="Apenas números" required></label>
+            </div>
+            <div class="grid">
+                <label>Email <input type="email" name="email" required></label>
+                <label>Senha <input type="password" name="senha" required></label>
+            </div>
+            <div class="grid">
+                <label>Cargo
+                    <select name="cargo" required>
+                        <option value="" disabled selected>Selecione...</option>
+                        <option value="aluno">Aluno</option>
+                        <option value="professor">Professor</option>
+                        <option value="coordenador">Coordenador</option>
+                    </select>
+                </label>
+                <label>Turma (Se Aluno)
+                    <select name="turma_aluno">
+                        <option value="" selected>Nenhuma (Para Prof/Coord)</option>
+                        {% for t in turmas %}
+                            <option value="{{ t.turma }}">{{ t.turma }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            </div>
+            <button type="submit" class="contrast">Cadastrar Usuário</button>
+        </form>
+    </article>
+
+    <article>
+        <header>
+            <h3><i class="fa-solid fa-link"></i> Associar Professor à Turma</h3>
+        </header>
+        <form action="{{ url_for('associar_professor') }}" method="POST">
+            <div class="grid">
+                <label>Professor
+                    <select name="professor_id" required>
+                        <option value="" disabled selected>Quem?</option>
+                        {% for prof in professores %}
+                            <option value="{{ prof.id_ident }}">{{ prof.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Turma
+                    <select name="turma" required>
+                        <option value="" disabled selected>Qual turma?</option>
+                        {% for t in turmas %}
+                            <option value="{{ t.turma }}">{{ t.turma }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Disciplina
+                    <select name="disciplina" required>
+                        <option value="" disabled selected>Qual matéria?</option>
+                        {% for d in disciplinas %}
+                            <option value="{{ d.disciplina }}">{{ d.disciplina }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            </div>
+            <button type="submit">Realizar Associação</button>
+        </form>
+    </article>
+    
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Usuário{% endblock %}
+
+{% block content %}
+    {% include 'nav_dashboard.html' %}
+
+    <nav aria-label="breadcrumb">
+        <ul>
+            <li><a href="{{ url_for('dashboard') }}">Painel</a></li>
+            <li>Editar Usuário</li>
+        </ul>
+    </nav>
+
+    <article>
+        <h3>Editando: {{ usuario.nome }}</h3>
+        
+        <form method="POST">
+            <div class="grid">
+                <label for="nome">Nome Completo
+                    <input type="text" name="nome" value="{{ usuario.nome }}" required>
+                </label>
+                <label for="cpf">CPF
+                    <input type="text" name="cpf" value="{{ usuario.cpf }}" required>
+                </label>
+            </div>
+
+            <div class="grid">
+                <label for="email">Email
+                    <input type="email" name="email" value="{{ usuario.email }}" required>
+                </label>
+                <label for="cargo">Cargo
+                    <select name="cargo" required>
+                        <option value="aluno" {% if usuario.cargo == 'aluno' %}selected{% endif %}>Aluno</option>
+                        <option value="professor" {% if usuario.cargo == 'professor' %}selected{% endif %}>Professor</option>
+                        <option value="coordenador" {% if usuario.cargo == 'coordenador' %}selected{% endif %}>Coordenador</option>
+                    </select>
+                </label>
+            </div>
+
+            <label for="senha">Nova Senha (Opcional)
+                <input type="password" name="senha" placeholder="Deixe em branco para manter a senha atual">
+            </label>
+
+            <div class="grid">
+                <button type="submit">Salvar Alterações</button>
+                <a href="{{ url_for('dashboard') }}" role="button" class="secondary outline">Cancelar</a>
+            </div>
+        </form>
+    </article>
+{% endblock %}

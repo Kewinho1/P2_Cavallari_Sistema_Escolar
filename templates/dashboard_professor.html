@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Painel do Professor{% endblock %}
+
+{% block content %}
+
+    {% include 'nav_dashboard.html' %}
+
+    <hgroup>
+        <h2><i class="fa-solid fa-chalkboard-user"></i> Painel do Professor</h2>
+        <p>Bem-vindo, {{ session.user_nome }}. Gerencie suas turmas abaixo.</p>
+    </hgroup>
+
+    <article>
+        <header><strong>Minhas Turmas e Disciplinas</strong></header>
+        <table class="striped">
+            <thead>
+                <tr>
+                    <th>Turma</th>
+                    <th>Disciplina</th>
+                    <th style="text-align: center;">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in minhas_turmas %}
+                <tr>
+                    <td style="vertical-align: middle;"><strong>{{ item.turma }}</strong></td>
+                    <td style="vertical-align: middle;">{{ item.disciplina }}</td>
+                    
+                    <td style="text-align: center;">
+                        <a href="{{ url_for('lancar_notas_form', turma=item.turma, disciplina=item.disciplina) }}" 
+                           role="button" class="outline">
+                           <i class="fa-solid fa-pen-to-square"></i> Notas
+                        </a>
+                        
+                        <a href="{{ url_for('registrar_faltas_form', turma=item.turma, disciplina=item.disciplina) }}" 
+                        role="button" class="outline secondary">
+                        <i class="fa-solid fa-user-check"></i> Faltas
+                     </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3">Você ainda não foi associado a nenhuma turma.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </article>
+
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Painel do Aluno{% endblock %}
+
+{% block content %}
+    
+    {% include 'nav_dashboard.html' %}
+
+    <hgroup>
+        <h2><i class="fa-solid fa-user-graduate"></i> Olá, {{ session.user_nome }}!</h2>
+        <p>Aqui está o seu boletim e avisos.</p>
+    </hgroup>
+
+    <div class="grid">
+        <article>
+            <header><strong><i class="fa-solid fa-file-invoice"></i> Boletim Escolar</strong></header>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Disciplina</th>
+                        <th>Nota</th>
+                        <th>Faltas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in disciplinas %}
+                        {% set ns = namespace(nota='-', falta='0') %}
+                        
+                        {% for n in notas %}
+                            {% if n.disciplina == d.disciplina %}{% set ns.nota = n.nota %}{% endif %}
+                        {% endfor %}
+                        
+                        {% for f in faltas %}
+                            {% if f.disciplina == d.disciplina %}{% set ns.falta = ns.falta | int + 1 %}{% endif %}
+                        {% endfor %}
+
+                        <tr>
+                            <td><strong>{{ d.disciplina }}</strong></td>
+                            
+                            <td>
+                                {% if ns.nota != '-' and ns.nota >= 6 %}
+                                    <span style="color: #2ecc71; font-weight: bold;">{{ ns.nota }}</span>
+                                {% elif ns.nota != '-' %}
+                                    <span style="color: #e74c3c; font-weight: bold;">{{ ns.nota }}</span>
+                                {% else %}
+                                    <span style="color: #ccc;">--</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ ns.falta }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="3">Nenhuma disciplina encontrada.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </article>
+        
+        <article>
+            <header><strong><i class="fa-solid fa-bullhorn"></i> Quadro de Avisos</strong></header>
+            <ul>
+                {% for a in avisos %}
+                    <li style="margin-bottom: 10px;">
+                        <small style="color: #666;">{{ a.data }}</small><br>
+                        {{ a.mensagem }}
+                    </li>
+                {% else %}
+                    <li><i class="fa-regular fa-face-smile"></i> Nenhum aviso recente.</li>
+                {% endfor %}
+            </ul>
+        </article>
+    </div>
+
+{% endblock %}
